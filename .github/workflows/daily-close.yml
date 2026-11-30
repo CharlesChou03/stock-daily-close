@@ -1,0 +1,48 @@
+name: Daily Stock Close
+
+on:
+  schedule:
+    # GitHub 使用 UTC：06:00 UTC = 台北時間 14:00，週一到週五
+    - cron: "0 6 * * 1-5"
+  workflow_dispatch: # 可在 Actions 頁面手動觸發
+
+permissions:
+  contents: write # 需要寫入權限才能把歷史紀錄 commit 回 repo
+
+concurrency:
+  group: daily-close
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Fetch closing prices
+        env:
+          TZ: Asia/Taipei
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python fetch_close.py
+
+      - name: Commit history
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/latest.csv data/history.csv
+          if git diff --cached --quiet; then
+            echo "沒有新資料"
+          else
+            git commit -m "chore: 收盤紀錄 $(TZ=Asia/Taipei date +%F)"
+            git push
+          fi
