@@ -4,8 +4,18 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.chart import PieChart, Reference
 from openpyxl.comments import Comment
 
+"""產生 Google 試算表範本。
+
+用法：python make_sheet_template.py data/latest.csv 輸出.xlsx [holdings.csv]
+holdings.csv（選用，欄位 code,shares,cost）會預先填入股數與平均成本。
+含個人持股的輸出檔請勿放進 repo。
+"""
 latest_csv, out = sys.argv[1], sys.argv[2]
 rows = list(csv.reader(open(latest_csv, encoding="utf-8")))
+holdings = {}
+if len(sys.argv) > 3:
+    for h in csv.DictReader(open(sys.argv[3], encoding="utf-8")):
+        holdings[h["code"].strip()] = (float(h["shares"]), float(h["cost"]))
 
 PX = "'收盤價'"
 F = "Arial"
@@ -76,6 +86,8 @@ for n in range(FIRST, LAST + 1):
     idx = n - FIRST
     if idx < len(data):
         ws[f"A{n}"] = data[idx][0]; ws[f"B{n}"] = data[idx][1]
+        if data[idx][0] in holdings:
+            ws[f"C{n}"], ws[f"D{n}"] = holdings[data[idx][0]]
     ws[f"A{n}"].number_format = "@"
     ws[f"A{n}"].font = blue; ws[f"B{n}"].font = blue
     for c in "CD":
