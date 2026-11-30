@@ -50,7 +50,7 @@ for col, w in zip("ABCDEFGH", [12, 13, 9, 14, 10, 10, 9, 10]):
 FIRST, LAST = 9, 48   # 資料列範圍（40 列）
 rng = lambda col: f"{col}{FIRST}:{col}{LAST}"
 ws["A1"] = "我的資產"; ws["A1"].font = Font(name=F, size=16, bold=True)
-ws["A2"] = "收盤日"; ws["B2"] = "='收盤價'!A2"
+ws["A2"] = "收盤日"; ws["B2"] = "=TEXT('收盤價'!A2,\"yyyy-mm-dd\")"
 summary = [
     ("總市值", f"=SUM({rng('G')})", "#,##0"),
     ("總成本", f"=SUM({rng('H')})", "#,##0"),
