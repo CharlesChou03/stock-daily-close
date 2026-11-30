@@ -17,6 +17,7 @@ stocks:
   - {symbol: 00719B.TWO, name: 元大美債1-3}
   - {symbol: 00687B.TWO, name: 國泰20年美債}
   - {symbol: 6257.TW,    name: 矽格}
+  - {symbol: 2890.TW,    name: 永豐金}
   - {symbol: 2002.TW,    name: 中鋼}
   - {symbol: 1102.TW,    name: 亞泥}
   - {symbol: 2886.TW,    name: 兆豐金}
