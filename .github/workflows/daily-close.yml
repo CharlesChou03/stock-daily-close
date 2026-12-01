@@ -2,8 +2,8 @@ name: Daily Stock Close
 
 on:
   schedule:
-    # GitHub 使用 UTC：06:00 UTC = 台北時間 14:00，週一到週五
-    - cron: "0 6 * * 1-5"
+    # GitHub 使用 UTC：06:17 UTC = 台北時間 14:17，週一到週五（避開整點尖峰）
+    - cron: "17 6 * * 1-5"
   workflow_dispatch: # 可在 Actions 頁面手動觸發
 
 permissions:

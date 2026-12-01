@@ -1,7 +1,7 @@
 # Stock Daily Close
 
 ```
-GitHub Actions（每個交易日 14:00）            Google 試算表（手機 / 電腦）
+GitHub Actions（每個交易日 14:17）            Google 試算表（手機 / 電腦）
 watchlist.yml ──► fetch_close.py ──► data/latest.csv ──IMPORTDATA──► 收盤價 分頁
                                      data/history.csv              資產 分頁 ← 自己填股數、成本
 ```
@@ -19,7 +19,7 @@ watchlist.yml ──► fetch_close.py ──► data/latest.csv ──IMPORTDAT
    git push -u origin main
    ```
 3. 到 **Actions** 頁面點 **Daily Stock Close → Run workflow** 手動跑一次，確認 `data/latest.csv` 有更新。
-4. 之後每週一到五台北時間 14:00 自動執行（GitHub 排程可能延遲 5～30 分鐘）。
+4. 之後每週一到五台北時間 14:17 自動執行（GitHub 排程可能延遲 5～30 分鐘）。
 
 要追蹤的股票寫在 `watchlist.yml`：上市用 `代號.TW`，上櫃用 `代號.TWO`。
 
