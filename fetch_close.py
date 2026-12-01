@@ -35,6 +35,34 @@ def load_watchlist() -> list[dict]:
     return stocks
 
 
+def load_history_closes() -> dict[str, list[tuple[str, float]]]:
+    """history.csv 中每檔股票的 (日期, 收盤價)，依日期排序。"""
+    out: dict[str, list[tuple[str, float]]] = {}
+    if HISTORY_CSV.exists():
+        with HISTORY_CSV.open(encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                if row.get("close"):
+                    out.setdefault(row["symbol"], []).append((row["date"], float(row["close"])))
+    for v in out.values():
+        v.sort()
+    return out
+
+
+def apply_prev_close(r: dict, history: dict[str, list[tuple[str, float]]]) -> dict:
+    """昨收優先用 history.csv 內前一個交易日的收盤價。
+
+    Yahoo Finance 偶爾會漏掉某一天的資料，直接用它的倒數第二筆會拿到更早的價格
+    （例：2026-12-01 的 006208 拿到 11/27 的 208.00，而非 11/30 的 217.35）。
+    """
+    earlier = [c for d, c in history.get(r["symbol"], []) if d < r["date"]]
+    prev = earlier[-1] if earlier else r["prev_close"]
+    change = r["close"] - prev if prev else None
+    r["prev_close"] = None if prev is None else round(prev, 4)
+    r["change"] = None if change is None else round(change, 4)
+    r["change_pct"] = None if change is None else round(change / prev * 100, 2)
+    return r
+
+
 def fetch_one(s: dict) -> dict | None:
     symbol = str(s["symbol"]).strip()
     hist = yf.Ticker(symbol).history(period="10d", auto_adjust=False).dropna(subset=["Close"])
@@ -121,7 +149,8 @@ def notify_telegram(text: str) -> None:
 
 def main() -> None:
     run_time = datetime.now(TW_TZ)
-    rows = [r for s in load_watchlist() if (r := fetch_one(s))]
+    history = load_history_closes()
+    rows = [apply_prev_close(r, history) for s in load_watchlist() if (r := fetch_one(s))]
     if not rows:
         sys.exit("所有股票都查詢失敗")
 
